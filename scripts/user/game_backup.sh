@@ -1,33 +1,29 @@
 #!/bin/bash
+set -e
 
-# --- 1. Define Directory Variables ---
 LIVE_DIRECTORY="$HOME/Projects/GuildedGame/"
 BACKUP_DIRECTORY="/mnt/TylerFS/GuildGame/"
-BAK_DIRECTORY="${BACKUP_DIRECTORY%/}.bak" # Dynamically creates /mnt/TylerFS/GuildGame.bak
+BAK_DIRECTORY="${BACKUP_DIRECTORY%/}.bak/"
+SNAPSHOT_PARENT_DIRECTORY="/mnt/TylerFS/GuildGameBackups/"
+SNAPSHOT_NAME="GameBackup-$(date +%Y-%m-%d)"
+SNAPSHOT_DIRECTORY="${SNAPSHOT_PARENT_DIRECTORY}${SNAPSHOT_NAME}"
+INCOMPLETE_DIRECTORY="${SNAPSHOT_DIRECTORY}.incomplete"
 
-echo "========================================="
-echo " Starting Backup Rotation & Sync"
-echo "========================================="
+echo "1. Copying current backup into .bak..."
+mkdir -p "$BACKUP_DIRECTORY"
+rsync -a --delete --info=progress2 "$BACKUP_DIRECTORY" "$BAK_DIRECTORY"
 
-# --- 2. Clean Up Old .bak Safely ---
-# This fixes the "cannot delete non-empty directory" error by making 
-# sure the old backup generation is wiped out before the sync begins.
-if [ -d "$BAK_DIRECTORY" ]; then
-    echo "1. Purging old .bak directory..."
-    rm -rf "$BAK_DIRECTORY"
+echo "2. Copying live directory into backup..."
+rsync -a --delete --info=progress2 "$LIVE_DIRECTORY" "$BACKUP_DIRECTORY"
+
+mkdir -p "$SNAPSHOT_PARENT_DIRECTORY"
+if [ -d "$SNAPSHOT_DIRECTORY" ]; then
+    echo "3. Updating ${SNAPSHOT_NAME}..."
+    rsync -a --delete --info=progress2 "$LIVE_DIRECTORY" "$SNAPSHOT_DIRECTORY/"
+else
+    echo "3. Creating ${SNAPSHOT_NAME}..."
+    rsync -a --delete --info=progress2 "$LIVE_DIRECTORY" "$INCOMPLETE_DIRECTORY/"
+    mv "$INCOMPLETE_DIRECTORY" "$SNAPSHOT_DIRECTORY"
 fi
 
-# --- 3. Run Sync & Generate New .bak ---
-echo "2. Syncing live files & rotating changes..."
-echo "-----------------------------------------"
-
-# -a: archive mode (preserves attributes, copies recursively)
-# -b: backup files that are changed/deleted
-# --delete: remove dead files from main backup
-# --info=progress2: the global progress bar
-rsync -ab --delete --info=progress2 --backup-dir="$BAK_DIRECTORY" "$LIVE_DIRECTORY" "$BACKUP_DIRECTORY"
-
-echo "-----------------------------------------"
-echo "========================================="
-echo " Backup Process Complete!"
-echo "========================================="
+echo "Backup complete."

@@ -10,7 +10,8 @@
     }
 
     cursor {
-        xcursor-theme "capitaine-cursors"
+	xcursor-theme "Adwaita"
+        //xcursor-theme "capitaine-cursors"
         xcursor-size 24
     }
 

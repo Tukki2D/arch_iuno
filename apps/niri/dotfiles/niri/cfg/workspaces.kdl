@@ -46,6 +46,7 @@ window-rule {
     match app-id="signal"
     match app-id="discord"
     match app-id="vesktop"
+    match app-id="dev.vencord.Vesktop"
     open-on-workspace "chat"
 }
 
@@ -62,6 +63,7 @@ window-rule {
     match app-id="mpv"
     match app-id="RSI Launcher"
     match app-id="rsi launcher.exe"
+    match app-id="modrinth-app"
 
     open-on-workspace "gaming" //Opens to Gaming Workspace
 }
@@ -105,8 +107,16 @@ window-rule {
     match app-id=r#"^steam_app_3557620$"#   // Blue Archive
     match app-id=r#"^steam_app_881020$"#    // Granblue Fantasy Re:Link
     match app-id=r#"^steam_app_376210$"#    // The Isle
+    match app-id=r#"^steam_app_4813850"#    // Stella Sora
+    match app-id=r#"^steam_app_4014784980"#    // Azur Promilia
 
+    match title=r#"^AzurPromiliaJP"#
+
+
+
+    match app-id=r#"^com.mojang.minecraft"# //Minecraft
     match app-id="Godot"
+    match app-id=r#"^org.godotengine.Editor"#
     // match app-id=r#"^"# // Game
 
     //Exclude Launchers
@@ -151,3 +161,10 @@ window-rule {
     open-fullscreen true
 }
 
+
+// Open Floating
+window-rule {
+    match title="Krita"
+
+    open-floating true
+}
